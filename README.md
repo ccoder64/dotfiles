@@ -232,11 +232,10 @@ herdr --session project
   ```
 
 - **Shell 私有配置**:
-  本机 `~/.config/shell/skills.env` 保存 Skill 普通配置, `skills-secrets.env` 保存 Skill 密钥; `env.sh` 保存其他工具配置并在末尾加载这两份文件. 配置值使用字面量 `export NAME='值'`. 目录权限 `0700`, 文件权限 `0600`; 通过私有渠道迁移, 不提交 Git. 安装器在现有 `.bashrc` / `.zshrc` 顶部加入加载规则, 保留原有内容, 重复安装不会追加重复规则. 文件尚未配置时跳过加载.
+  本机 `~/.config/shell/skills-secrets.env` 保存 Skill 密钥和配套账号信息; `env.sh` 保存其他工具配置并在末尾加载该文件. 普通配置采用工具默认值或工具原生配置. 配置值使用字面量 `export NAME='值'`. 目录权限 `0700`, 文件权限 `0600`; 通过私有渠道迁移, 不提交 Git. 安装器在现有 `.bashrc` / `.zshrc` 顶部加入加载规则, 保留原有内容, 重复安装不会追加重复规则. 文件尚未配置时跳过加载.
 
   `env.sh` 末尾的加载语句如下, 旧调用方仍使用同一个入口:
   ```sh
-  [ ! -r "$HOME/.config/shell/skills.env" ] || . "$HOME/.config/shell/skills.env"
   [ ! -r "$HOME/.config/shell/skills-secrets.env" ] || . "$HOME/.config/shell/skills-secrets.env"
   ```
 
