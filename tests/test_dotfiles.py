@@ -212,10 +212,16 @@ class DotfilesTests(unittest.TestCase):
     def test_private_environment_and_codex_overrides(self):
         private = self.home / ".config/shell/env.sh"
         private.parent.mkdir(parents=True)
-        private.write_text("export PRIVATE_FIXTURE='configured'\n")
+        private.write_text(
+            "export PRIVATE_FIXTURE='configured'\n"
+            '[ ! -r "$HOME/.config/shell/skills.env" ] || . "$HOME/.config/shell/skills.env"\n'
+            '[ ! -r "$HOME/.config/shell/skills-secrets.env" ] || . "$HOME/.config/shell/skills-secrets.env"\n'
+        )
+        (private.parent / "skills.env").write_text("export SKILL_FIXTURE='ordinary'\n")
+        (private.parent / "skills-secrets.env").write_text("export SECRET_FIXTURE='fake-secret'\n")
         # 不需要安装软件即可验证实际安装器生成的加载语句.
         loader = re.search(r"^ENV_LOADER='([^']+)'$", (ROOT / "install.sh").read_text(), re.M).group(1)
-        script = loader + '\nprintf "%s\\n" "$PRIVATE_FIXTURE" "$BASH_ENV"'
+        script = loader + '\nprintf "%s\\n" "$PRIVATE_FIXTURE" "$BASH_ENV" "$SKILL_FIXTURE" "$SECRET_FIXTURE"'
         for shell in ("/bin/bash", shutil.which("zsh")):
             if shell is None:
                 continue
@@ -225,7 +231,7 @@ class DotfilesTests(unittest.TestCase):
                     env={**self.env, "PRIVATE_FIXTURE": "stale", "BASH_ENV": "/dev/null"},
                     text=True, capture_output=True, check=True,
                 )
-                self.assertEqual(result.stdout.splitlines(), ["configured", "/dev/null"])
+                self.assertEqual(result.stdout.splitlines(), ["configured", "/dev/null", "ordinary", "fake-secret"])
         for value in ("temporary", ""):
             with self.subTest(override=value):
                 result = subprocess.run(
